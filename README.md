@@ -134,3 +134,20 @@ Valores aceitos nos filtros e na criação:
 | **Setup inicial** | Mais opinativo ("baterias inclusas"), menos decisões de arquitetura no início. | Minimalista e flexível; você escolhe cada peça da stack. |
 
 **Quando escolher cada um?** O **Django + DRF** brilha em aplicações de negócio e backoffice (como sistemas de helpdesk, CRM e painéis internos) onde ORM maduro, migrations, autenticação e Django Admin reduzem muito o tempo de entrega. Já o **FastAPI** tende a ser a melhor escolha para microsserviços enxutos, APIs com alta concorrência I/O-bound, integrações/gateways de IA ou projetos que priorizam performance assíncrona e contratos OpenAPI/Pydantic desde o início.
+
+---
+
+## 6. Configuração para produção
+
+Em produção, as configurações sensíveis devem ser definidas via variáveis de ambiente (use o arquivo `.env.example` como referência e mantenha o `.env` fora do versionamento):
+
+- `DJANGO_SECRET_KEY`: chave criptográfica única e forte da aplicação. **Atenção:** a chave padrão presente nos commits iniciais do histórico do Git era exclusivamente para desenvolvimento local e nunca deve ser usada em produção.
+- `DJANGO_DEBUG`: deve ser definida como `False` em produção (o modo `DEBUG` só é ativado quando o valor exato é `"True"`).
+- `DJANGO_ALLOWED_HOSTS`: lista de domínios/IPs autorizados, separados por vírgula (ex.: `api.seudominio.com,seudominio.com`).
+
+---
+
+## 7. Próximos passos
+
+- **Autenticação na API**: proteger `/api/chamados/` com autenticação (por exemplo, `TokenAuthentication` do DRF ou JWT) e permissões por perfil.
+- **Segurança no webhook do Dialogflow**: validar um token secreto enviado em header HTTP pela integração do Dialogflow antes de processar requisições em `/api/webhook/`.
