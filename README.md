@@ -66,6 +66,29 @@ Para rodar a suíte de testes automatizados (usa banco temporário em memória, 
 pytest -v
 ```
 
+### Rodar com Docker
+
+```bash
+docker build -t helpdesk-bot .
+docker run -p 8000:8000 helpdesk-bot
+```
+
+*(Para habilitar o fallback com Gemini dentro do container, passe `-e GEMINI_API_KEY=sua_chave` no `docker run`.)*
+
+### Configurar `GEMINI_API_KEY` (opcional)
+
+Quando o webhook `/api/webhook/` recebe uma intenção desconhecida, ele tenta responder a pergunta (`queryText`) usando o modelo `gemini-2.5-flash` via `google-genai`. A variável é opcional — sem ela (ou em caso de falha na API), o bot responde com a mensagem padrão sem quebrar:
+
+```powershell
+# Windows (PowerShell)
+$env:GEMINI_API_KEY = "sua_chave_aqui"
+```
+
+```bash
+# Linux / macOS
+export GEMINI_API_KEY="sua_chave_aqui"
+```
+
 ---
 
 ## 3. Endpoints principais
@@ -118,7 +141,7 @@ Valores aceitos nos filtros e na criação:
 
 - **`consultar_status`**: recebe `chamado_id` (ou `id`) em `parameters` e retorna `"Chamado #<id> (<titulo>) está com status: <Status>."` (ou uma mensagem amigável em `200 OK` se o ID não existir).
 - **`resetar_senha`**: recebe `email` (ou `usuario`) em `parameters` e retorna `"Enviamos um link de redefinição de senha para <destino>."` (ou solicita o e-mail caso venha vazio).
-- **Outras intenções**: retorna uma mensagem padrão informando as opções disponíveis (`200 OK`).
+- **Outras intenções**: se `GEMINI_API_KEY` estiver definida, tenta responder `queryText` via Gemini (`gemini-2.5-flash`); caso contrário (ou em erro), retorna a mensagem padrão de ajuda (`200 OK`).
 
 ---
 

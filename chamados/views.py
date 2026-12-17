@@ -3,6 +3,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
+from .llm import responder_com_llm
 from .models import Chamado
 from .serializers import ChamadoSerializer
 
@@ -97,6 +98,11 @@ def dialogflow_webhook(request):
         )
 
     else:
+        query_text = query_result.get("queryText") or ""
+        resposta_llm = responder_com_llm(query_text)
+        if resposta_llm:
+            return Response({"fulfillmentText": resposta_llm})
+
         return Response(
             {
                 "fulfillmentText": (

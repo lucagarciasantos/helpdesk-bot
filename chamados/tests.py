@@ -108,3 +108,47 @@ def test_webhook_resetar_senha():
 
     assert response.status_code == 200
     assert "luca@empresa.com" in response.json()["fulfillmentText"]
+
+
+def test_webhook_intencao_desconhecida_usa_llm(monkeypatch):
+    monkeypatch.setattr(
+        "chamados.views.responder_com_llm",
+        lambda mensagem: f"Resposta simulada para: {mensagem}",
+    )
+    client = APIClient()
+    payload = {
+        "queryResult": {
+            "queryText": "Como configurar a VPN no Windows?",
+            "intent": {"displayName": "Default Fallback Intent"},
+            "parameters": {},
+        }
+    }
+
+    response = client.post("/api/webhook/", payload, format="json")
+
+    assert response.status_code == 200
+    assert (
+        response.json()["fulfillmentText"]
+        == "Resposta simulada para: Como configurar a VPN no Windows?"
+    )
+
+
+def test_webhook_intencao_desconhecida_sem_api_key_usa_fallback(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    client = APIClient()
+    payload = {
+        "queryResult": {
+            "queryText": "Como configurar a VPN no Windows?",
+            "intent": {"displayName": "Default Fallback Intent"},
+            "parameters": {},
+        }
+    }
+
+    response = client.post("/api/webhook/", payload, format="json")
+
+    assert response.status_code == 200
+    assert (
+        response.json()["fulfillmentText"]
+        == "Desculpe, não entendi sua solicitação. "
+        "Posso abrir um chamado, consultar status ou resetar sua senha."
+    )
