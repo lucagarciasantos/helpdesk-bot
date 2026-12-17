@@ -27,9 +27,16 @@ class ChamadoViewSet(viewsets.ModelViewSet):
 
 @api_view(["POST"])
 def dialogflow_webhook(request):
-    query_result = request.data.get("queryResult") or {}
-    intent = (query_result.get("intent") or {}).get("displayName", "")
-    params = query_result.get("parameters") or {}
+    data = request.data if isinstance(request.data, dict) else {}
+    raw_query_result = data.get("queryResult")
+    query_result = raw_query_result if isinstance(raw_query_result, dict) else {}
+
+    raw_intent = query_result.get("intent")
+    display_name = raw_intent.get("displayName") if isinstance(raw_intent, dict) else ""
+    intent = display_name if isinstance(display_name, str) else ""
+
+    raw_params = query_result.get("parameters")
+    params = raw_params if isinstance(raw_params, dict) else {}
 
     if intent == "abrir_chamado":
         titulo = params.get("titulo") or "Chamado via bot"
@@ -59,7 +66,7 @@ def dialogflow_webhook(request):
         if chamado_id is not None and chamado_id != "":
             try:
                 chamado = Chamado.objects.filter(id=int(chamado_id)).first()
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 chamado = None
 
         if chamado:
@@ -98,7 +105,8 @@ def dialogflow_webhook(request):
         )
 
     else:
-        query_text = query_result.get("queryText") or ""
+        raw_query_text = query_result.get("queryText")
+        query_text = raw_query_text if isinstance(raw_query_text, str) else ""
         resposta_llm = responder_com_llm(query_text)
         if resposta_llm:
             return Response({"fulfillmentText": resposta_llm})

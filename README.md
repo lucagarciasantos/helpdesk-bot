@@ -21,24 +21,25 @@ O **helpdesk-bot** resolve isso em um único backend enxuto:
 
 ## 2. Como rodar localmente
 
+**Pré-requisito:** Python 3.12+ (testado em Python 3.13).
+
 ```bash
 # 1. Clone o repositório e acesse a pasta
 git clone https://github.com/lucagarciasantos/helpdesk-bot.git
 cd helpdesk-bot
-
-# 2. Crie o ambiente virtual
-python -m venv .venv
 ```
 
-Ative o ambiente virtual conforme o sistema operacional:
+Crie e ative o ambiente virtual conforme o sistema operacional:
 
 ```powershell
 # Windows (PowerShell)
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
 ```bash
 # Linux / macOS
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
